@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кибер Сан Тапкыч</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #00ff41;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background: rgba(10, 10, 10, 0.9);
+            padding: 30px;
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #00ff41;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+
+        p {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        input[type="number"] {
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px;
+            font-size: 18px;
+            width: 60%;
+            text-align: center;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        button {
+            background: #00ff41;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        button:hover {
+            background: #000;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            box-shadow: 0 0 15px #00ff41;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 27px;
+        }
+
+        .attempts {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>Накта Хакер оюну</h1>
+    <p>Система <b>1ден 100гө чейинки</b> жашыруун санды тандады. Аны табууга аракет кыл!</p>
+    
+    <input type="number" id="guessInput" placeholder="Санды жаз..." min="1" max="100">
+    <br>
+    <button id="guessBtn">Текшерүү</button>
+
+    <div class="message" id="message"></div>
+    <div class="attempts" id="attempts">Аракеттердин саны: 0</div>
+</div>
+
+<script>
+    // Оюндун логикасы
+    let secretNumber = Math.floor(Math.random() * 100) + 1;
+    let attemptsCount = 0;
+
+    const guessInput = document.getElementById('guessInput');
+    const guessBtn = document.getElementById('guessBtn');
+    const message = document.getElementById('message');
+    const attempts = document.getElementById('attempts');
+
+    function checkGuess() {
+        const userGuess = parseInt(guessInput.value);
+
+        if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+            message.style.color = '#ff3333';
+            message.textContent = 'Сураныч, 1ден 100гө чейинки сан жаз!';
+            return;
+        }
+
+        attemptsCount++;
+        attempts.textContent = `Аракеттердин саны: ${attemptsCount}`;
+
+        if (userGuess === secretNumber) {
+            message.style.color = '#00ff41';
+            message.textContent = ` куттуктайм! Санды таптың! Бул ${secretNumber} эле.`;
+            guessBtn.textContent = 'Кайра баштоо';
+            guessBtn.removeEventListener('click', checkGuess);
+            guessBtn.addEventListener('click', restartGame);
+        } else if (userGuess < secretNumber) {
+            message.style.color = '#ffcc00';
+            message.textContent = 'Жок, жашыруун сан мындан ЧОҢУРААК!';
+        } else {
+            message.style.color = '#ffcc00';
+            message.textContent = 'Жок, жашыруун сан мындан КИЧИНҮҮРӨӨК!';
+        }
+
+        guessInput.value = '';
+        guessInput.focus();
+    }
+
+    function restartGame() {
+        secretNumber = Math.floor(Math.random() * 100) + 1;
+        attemptsCount = 0;
+        attempts.textContent = 'Аракеттердин саны: 0';
+        message.textContent = '';
+        guessBtn.textContent = 'Текшерүү';
+        guessInput.value = '';
+        guessBtn.removeEventListener('click', restartGame);
+        guessBtn.addEventListener('click', checkGuess);
+        guessInput.focus();
+    }
+
+    // Баскычты басканда же Enterди урганда текшерүү
+    guessBtn.addEventListener('click', checkGuess);
+    guessInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            if (guessBtn.textContent === 'Текшерүү') {
+                checkGuess();
+            } else {
+                restartGame();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
